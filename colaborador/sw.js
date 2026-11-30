@@ -1,18 +1,16 @@
-const CACHE_NAME = "v3-savoy-cache"; // Mudei para v2 para forçar atualização
+const CACHE_NAME = "v3-savoy-cache";
 const ASSETS = [
   "./",
   "index.html",
   "estilos.css",
   "script.js",
+  "colab.js",
+  "svg.js",
+  "treinamentos.js",
   "manifest.json",
   "icon-192.png",
   "icon-512.png"
 ];
-
-  localStorage.removeItem('nomeColaborador');
-  localStorage.removeItem('matriculaColaborador');
-  localStorage.removeItem('identificador_dispositivo');
-  localStorage.removeItem('saldoBancoHoras');
 
 self.addEventListener("install", e => {
   e.waitUntil(
