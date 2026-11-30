@@ -438,27 +438,13 @@ function adicionarItemEPI(epi) {
 }
 
 function criarRequisicao() {
-  const entrada = document.getElementById("buscaRequisicao").value.trim().toLowerCase();
-  const todos = [...colaboradoresCSV, ...colaboradoresPDF];
-  let colaborador = null;
-  let colaboradorManual = entrada.toUpperCase().split(",").map(item => item.trim());
-
-  if (colaboradorManual.length === 2) {
-    const [nome, matricula] = colaboradorManual;
-    colaborador = { nome, matricula };
-  } else {
-    colaborador = todos.find(c => c.nome?.toLowerCase() === entrada?.toLowerCase());
-  }
 
 
-  if (!colaborador) {
-    alert("Colaborador não encontrado.");
-    return;
-  }
+  const matricula = localStorage.getItem('matriculaColaborador');
+  const nome = localStorage.getItem('nomeColaborador');
 
-
-  const titulo = ` ${colaborador.matricula} - ${colaborador.nome}`;
-  const id = `req-${colaborador.matricula}`;
+  const titulo = ` ${matricula} - ${nome}`;
+  const id = `req-${matricula}`;
   const itens = Array.from(document.querySelectorAll("#itensRequisicao li")).map(li => li.outerHTML);
   const editar = `<button onclick="toggleEditor('${id}')">Editar</button>`;
   const apagar = `<button onclick="removerRequisicao('${id}')">Remover</button>`;

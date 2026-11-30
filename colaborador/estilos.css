@@ -797,7 +797,7 @@ table tr:nth-child(odd) {
 /* ========== 15. SUGESTÕES AUTOCOMPLETE COM GLASSMORPHISM ========== */
 #sugestoesEPI {
   position: absolute;
-  top: 6.5rem;
+  top: 1.5rem;
   width: 100%;
 
 }
@@ -817,7 +817,7 @@ table tr:nth-child(odd) {
   z-index: 1000;
   max-height: 450px;
   overflow-y: auto;
-  min-width: 50rem;
+  min-width: 58rem;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
   display: none;
   border-radius: 9px;
@@ -825,7 +825,7 @@ table tr:nth-child(odd) {
 
 .sugestoes button {
   display: block;
-  font-size: 2.5rem;
+  font-size: 2.3rem;
   text-align: left;
   color: var(--purple1);
   padding: 8px;
@@ -833,7 +833,7 @@ table tr:nth-child(odd) {
   border: none;
   cursor: pointer;
   box-shadow: none;
-  width: 100%;
+  width: 70rem;
   margin: 0;
   border-radius: 0;
   transition: all 0.2s ease;

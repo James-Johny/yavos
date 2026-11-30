@@ -1,5 +1,3 @@
-
-
 // ===== RENDERIZAÇÃO DO MENU DE TREINAMENTOS =====
 
 const linkBos = 'https://forms.office.com/pages/responsepage.aspx?id=PK7qOeaHzkiKJsbGa6eA1gV77x91mqBLmOGwcxQgcg1UM1o5TDk5TVRNTzRUQ0xLRVUzMUUzQ1dVSyQlQCN0PWcu&route=shorturl';
@@ -29,7 +27,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   const nome = localStorage.getItem('nomeColaborador');
 
   if (matricula && nome) {
-    // Tenta autenticar o dispositivo antes de exibir a área logada
+    // Se já está logado, valida se o dispositivo atual ainda é válido no banco
     const dispositivoValido = await mostrarConteudoProtegido();
     if (dispositivoValido) {
       atualizarInfoUsuario();
@@ -41,7 +39,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
 // ===== FUNÇÕES DE AUTENTICAÇÃO E LOGIN =====
 
-function login() {
+async function login() {
   const matriculaColab = document.getElementById('matricula')?.value.trim();
 
   if (!matriculaColab) {
@@ -59,18 +57,58 @@ function login() {
   }
 
   const colab = colabsFilter[0];
-  localStorage.setItem('nomeColaborador', colab.nome);
-  localStorage.setItem('matriculaColaborador', colab.matricula);
-  localStorage.setItem('setorColaborador', descreverCDC(colab.cdc).split(" - ")[0].split(' ').slice(-1)[0]);
+  
+  // Salva os dados do colaborador
+  function definirNome(colab){
+    const nome1 = colab.nome.split(" ")[0];
+    let nome2 
 
-  window.location.href = 'index.html';
+    if(colab.nome.split(" ")[1].length <= 3){
+      nome2 = colab.nome.split(" ")[2];
+    }else{
+      nome2 = colab.nome.split(" ")[1];
+    }
+    return `${nome1} ${nome2}`
+  }
+
+
+
+function buscarSaldo(matricula) {
+    const todos = [...colaboradoresPDF];
+    const colaborador = todos.find(c => c.matricula === matricula);
+
+    return colaborador.saldoAtual
+  }
+
+
+
+
+const saldoBanco = buscarSaldo(colab.matricula);
+
+
+  localStorage.setItem('saldoBancoHoras', saldoBanco)
+  localStorage.setItem('nomeColaborador', definirNome(colab));
+  localStorage.setItem('matriculaColaborador', colab.matricula);
+
+  // 🔥 AGORA SIM: Cadastra o dispositivo no Supabase apenas após o login ser validado
+  const idDispositivo = await obterIdentificadorCelular();
+
+  if (idDispositivo) {
+    // Se o dispositivo foi registrado/validado com sucesso, vai para a página principal
+    window.location.href = 'index.html';
+  } else {
+    // Se falhou (ex: erro no Supabase), limpa a sessão e avisa
+    const msgErro = document.getElementById('mensagemErro');
+    if (msgErro) msgErro.textContent = 'Erro ao registrar dispositivo. Tente novamente.';
+    logout();
+  }
 }
 
 function logout() {
   localStorage.removeItem('nomeColaborador');
   localStorage.removeItem('matriculaColaborador');
-  localStorage.removeItem('setorColaborador');
   localStorage.removeItem('identificador_dispositivo');
+  localStorage.removeItem('saldoBancoHoras');
   window.location.href = 'index.html';
 }
 
@@ -126,15 +164,15 @@ function atualizarInfoUsuario() {
   const nomeExibicao = `${primeiroNome}${sobrenome}`;
 
   const matricula = localStorage.getItem('matriculaColaborador');
-  const setor = localStorage.getItem('setorColaborador');
+  const saldoBh = localStorage.getItem('saldoBancoHoras');
 
   const colabName = document.getElementById('userName');
   const colabMatricula = document.getElementById('userMatricula');
-  const colabSetor = document.getElementById('userSetor');
+  const colabHoras = document.getElementById('saldoAtualBH');
 
   if (colabName) colabName.textContent = nomeExibicao || 'Nome do Colaborador';
   if (colabMatricula) colabMatricula.textContent = matricula || 'Matrícula do Colaborador';
-  if (colabSetor) colabSetor.textContent = setor || 'Setor não identificado';
+  if (colabHoras) colabHoras.textContent = saldoBh || 'TERCEIRO'
 }
 
 // ===== GERENCIAMENTO E CONSULTA DE DISPOSITIVOS =====
@@ -150,7 +188,7 @@ function gerarIdentificadorDispositivo() {
 async function validarDispositivoNoBanco(dispositivoId, colabID) {
   try {
     const { data, error } = await db
-      .from('colaboradores')
+      .from('dispositivos') // ⚠️ Corrigido: estava 'colaboradores', mas o correto é a tabela 'dispositivos'
       .select('*')
       .eq('dispositivo_id', dispositivoId)
       .eq('user_id', colabID);
@@ -188,9 +226,10 @@ async function obterIdentificadorCelular() {
 
     try {
       const { data, error } = await db
-        .from('colaboradores')
+        .from('dispositivos')
         .insert([
           {
+            matricula: matricula,
             user_id: colabID,
             dispositivo_id: dispositivoId,
             nome_dispositivo: deviceName

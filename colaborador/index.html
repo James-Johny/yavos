@@ -73,8 +73,10 @@
         </div>
         <div id="menuToggle">
             <div id="userInfo">
-                <span id="userName"></span> -
-                <span id="userMatricula"></span> - <span id="userSetor"></span>
+                <span id="userMatricula"></span> - <span id="userName"></span>|
+                
+                <span>SALDO: </span><span id="saldoAtualBH"></span>
+                
                 <span id="btn-logout" onclick="logout()">Sair</span>
             </div>
             <span id="savoy" onclick="window.location.href='index.html'">SAVOY</span>
@@ -110,10 +112,10 @@
             <div id="resultadoBusca"></div>
 
 
-            <input type="text" onfocus="this.value='';" id="buscaRequisicao"
+            <!--<input type="text" onfocus="this.value='';" id="buscaRequisicao"
                 placeholder="Ex: Nome,Matricula (Fulano,111111)"
                 oninput="sugerirColaboradorUnificado('buscaRequisicao', 'sugestoesColaborador')">
-            <div id="sugestoesColaborador" class="sugestoes"></div>
+            <div id="sugestoesColaborador" class="sugestoes"></div>-->
 
             <div class="qtd_desc">
                 <table style="border: none; width: 10rem !important; margin-left: 2rem; background-color: transparent;">
@@ -189,6 +191,7 @@
         <script src="xadrez.js"></script>
         <script src="programacao.js"></script>
         <script src="treinamentos.js"></script>
+        <script src="../linhas.js"></script>
     </div>
 </body>
 
