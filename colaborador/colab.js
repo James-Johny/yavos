@@ -86,8 +86,13 @@ function buscarSaldo(matricula) {
 const saldoBanco = buscarSaldo(colab.matricula);
 
 
+  localStorage.removeItem('saldoBancoHoras');
   localStorage.setItem('saldoBancoHoras', saldoBanco)
+
+  localStorage.removeItem('nomeColaborador');
   localStorage.setItem('nomeColaborador', definirNome(colab));
+
+  localStorage.removeItem('matriculaColaborador');
   localStorage.setItem('matriculaColaborador', colab.matricula);
 
   // 🔥 AGORA SIM: Cadastra o dispositivo no Supabase apenas após o login ser validado
@@ -100,7 +105,7 @@ const saldoBanco = buscarSaldo(colab.matricula);
     // Se falhou (ex: erro no Supabase), limpa a sessão e avisa
     const msgErro = document.getElementById('mensagemErro');
     if (msgErro) msgErro.textContent = 'Erro ao registrar dispositivo. Tente novamente.';
-    logout();
+    
   }
 }
 
@@ -209,6 +214,7 @@ async function validarDispositivoNoBanco(dispositivoId, colabID) {
  * Obtém ou registra o identificador do celular, efetuando o cadastro ou a consulta no Supabase
  */
 async function obterIdentificadorCelular() {
+  localStorage.removeItem('identificador_dispositivo');
   const matricula = localStorage.getItem('matriculaColaborador') || '';
   const setor = localStorage.getItem('setorColaborador') || '';
   const nome = localStorage.getItem('nomeColaborador') || 'Colaborador';
