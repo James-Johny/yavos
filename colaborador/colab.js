@@ -6,6 +6,7 @@ const linkInflamaveis = 'https://forms.office.com/pages/responsepage.aspx?id=PK7
 const linkNR12 = 'https://forms.office.com/pages/responsepage.aspx?id=PK7qOeaHzkiKJsbGa6eA1o_55B86hohAt7OU0LY97N9UMTRBNlVJTDhZVVg0VjZVU1pKMjBKS1MzRiQlQCN0PWcu&route=shorturl';
 const linkLOTO = 'https://forms.office.com/pages/responsepage.aspx?id=PK7qOeaHzkiKJsbGa6eA1o_55B86hohAt7OU0LY97N9UNVJBTEpYVUpJODIzRDBPWkFKUTFRQUFCNyQlQCN0PWcu&route=shorturl';
 const linkApp = 'https://bit.ly/4eHnpDk';
+const todos = [...colaboradoresPDF];
 
 const lista = document.getElementById('menu-treinamentos');
 if (lista) {
@@ -57,15 +58,15 @@ async function login() {
   }
 
   const colab = colabsFilter[0];
-  
-  // Salva os dados do colaborador
-  function definirNome(colab){
-    const nome1 = colab.nome.split(" ")[0];
-    let nome2 
 
-    if(colab.nome.split(" ")[1].length <= 3){
+  // Salva os dados do colaborador
+  function definirNome(colab) {
+    const nome1 = colab.nome.split(" ")[0];
+    let nome2
+
+    if (colab.nome.split(" ")[1].length <= 3) {
       nome2 = colab.nome.split(" ")[2];
-    }else{
+    } else {
       nome2 = colab.nome.split(" ")[1];
     }
     return `${nome1} ${nome2}`
@@ -73,25 +74,13 @@ async function login() {
 
 
 
-function buscarSaldo(matricula) {
-    const todos = [...colaboradoresPDF];
-    const colaborador = todos.find(c => c.matricula === matricula);
-
-    return colaborador.saldoAtual
-  }
 
 
 
 
-const saldoBanco = buscarSaldo(colab.matricula);
 
 
-  localStorage.removeItem('saldoBancoHoras');
-
-  localStorage.removeItem('nomeColaborador');
   localStorage.setItem('nomeColaborador', definirNome(colab));
-
-  localStorage.removeItem('matriculaColaborador');
   localStorage.setItem('matriculaColaborador', colab.matricula);
 
   // 🔥 AGORA SIM: Cadastra o dispositivo no Supabase apenas após o login ser validado
@@ -104,7 +93,7 @@ const saldoBanco = buscarSaldo(colab.matricula);
     // Se falhou (ex: erro no Supabase), limpa a sessão e avisa
     const msgErro = document.getElementById('mensagemErro');
     if (msgErro) msgErro.textContent = 'Erro ao registrar dispositivo. Tente novamente.';
-    
+
   }
 }
 
@@ -117,7 +106,7 @@ function logout() {
 
 function isLogado() {
   return localStorage.getItem('nomeColaborador') !== null &&
-         localStorage.getItem('matriculaColaborador') !== null;
+    localStorage.getItem('matriculaColaborador') !== null;
 }
 
 // ===== FUNÇÕES DE EXIBIÇÃO =====
@@ -161,7 +150,7 @@ function esconderConteudoProtegido() {
 function atualizarInfoUsuario() {
   const nomeSalvo = localStorage.getItem('nomeColaborador') || '';
   const partesNome = nomeSalvo.trim().split(' ');
-  
+
   const primeiroNome = partesNome[0] || '';
   const sobrenome = partesNome.length > 1 ? ` ${partesNome[partesNome.length - 1]}` : '';
   const nomeExibicao = `${primeiroNome}${sobrenome}`;
@@ -174,7 +163,7 @@ function atualizarInfoUsuario() {
 
   if (colabName) colabName.textContent = nomeExibicao || 'Nome do Colaborador';
   if (colabMatricula) colabMatricula.textContent = matricula || 'Matrícula do Colaborador';
-  if (colabHoras) colabHoras.textContent = saldoBanco || 'TERCEIRO'
+  if (colabHoras) colabHoras.textContent = saldoBanco || 'RND'
 }
 
 // ===== GERENCIAMENTO E CONSULTA DE DISPOSITIVOS =====
@@ -206,6 +195,17 @@ async function validarDispositivoNoBanco(dispositivoId, colabID) {
     return false;
   }
 }
+
+
+
+function buscarSaldo(matricula) {
+  const colaborador = todos.find(c => c.matricula === matricula);
+
+  return colaborador.saldoAtual
+}
+
+
+const saldoBanco = buscarSaldo(todos.matricula);
 
 /**
  * Obtém ou registra o identificador do celular, efetuando o cadastro ou a consulta no Supabase
@@ -256,7 +256,7 @@ async function obterIdentificadorCelular() {
   } else {
     // 2. DISPOSITIVO JÁ REGISTRADO NO NAVEGADOR: Valida no Supabase
     console.log("Validando dispositivo no banco de dados...");
-    
+
     const ehValido = await validarDispositivoNoBanco(dispositivoId, colabID);
 
     if (ehValido) {
@@ -264,7 +264,7 @@ async function obterIdentificadorCelular() {
       return dispositivoId;
     } else {
       console.warn("Dispositivo não encontrado no banco de dados. Encerrando sessão.");
-      
+
       const msgErro = document.getElementById('mensagemErro');
       if (msgErro) {
         msgErro.textContent = 'Aparelho não reconhecido. Faça login novamente.';
