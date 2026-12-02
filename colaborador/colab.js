@@ -87,7 +87,6 @@ const saldoBanco = buscarSaldo(colab.matricula);
 
 
   localStorage.removeItem('saldoBancoHoras');
-  localStorage.setItem('saldoBancoHoras', saldoBanco)
 
   localStorage.removeItem('nomeColaborador');
   localStorage.setItem('nomeColaborador', definirNome(colab));
@@ -113,7 +112,6 @@ function logout() {
   localStorage.removeItem('nomeColaborador');
   localStorage.removeItem('matriculaColaborador');
   localStorage.removeItem('identificador_dispositivo');
-  localStorage.removeItem('saldoBancoHoras');
   window.location.href = 'index.html';
 }
 
@@ -169,7 +167,6 @@ function atualizarInfoUsuario() {
   const nomeExibicao = `${primeiroNome}${sobrenome}`;
 
   const matricula = localStorage.getItem('matriculaColaborador');
-  const saldoBh = localStorage.getItem('saldoBancoHoras');
 
   const colabName = document.getElementById('userName');
   const colabMatricula = document.getElementById('userMatricula');
@@ -177,7 +174,7 @@ function atualizarInfoUsuario() {
 
   if (colabName) colabName.textContent = nomeExibicao || 'Nome do Colaborador';
   if (colabMatricula) colabMatricula.textContent = matricula || 'Matrícula do Colaborador';
-  if (colabHoras) colabHoras.textContent = saldoBh || 'TERCEIRO'
+  if (colabHoras) colabHoras.textContent = saldoBanco || 'TERCEIRO'
 }
 
 // ===== GERENCIAMENTO E CONSULTA DE DISPOSITIVOS =====
