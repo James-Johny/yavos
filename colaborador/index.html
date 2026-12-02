@@ -92,12 +92,12 @@
         </div>
 
         <!-----------------------     Banco de Horas      --------------------------->
-        <div id="bancoHoras" class="secao" style="display: none;">
-            <input type="text" onfocus="this.value='';" id="buscaColaborador"
+        <div id="bancoHoras" class="secao" style="display: none;"  onload="buscarBancoHoras()">
+            <input type="text" onfocus="this.value=''" id="buscaColaborador"
                 placeholder="Digite parte do nome ou matrícula"
-                oninput="sugerirColaboradorUnificado('buscaColaborador', 'sugestoesBancoHoras')">
+                oninput="sugerirColaboradorUnificado('buscaColaborador', 'sugestoesBancoHoras')" hidden>
             <div id="sugestoesBancoHoras" class="sugestoes"></div>
-            <button onclick="buscarBancoHoras()" onload="buscarBancoHoras()">Buscar</button>
+            <button onclick="buscarBancoHoras()"">Atualizar</button>
             <div id="versao"></div>
             <div id="resultado" class="resultado"></div>
         </div>
