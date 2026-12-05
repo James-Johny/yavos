@@ -177,6 +177,7 @@ fetch("../bancodehoras.pdf")
           saldoAtual: match[6].trim()
         });
       }
+      buscarBancoHoras();
     }
 
 
@@ -321,15 +322,17 @@ function descreverCDC(cdc) {
 }
 
 function buscarBancoHoras() {
-  const entrada = document.getElementById("buscaColaborador").value.trim().toLowerCase();
+  const entrada = localStorage.getItem('matriculaColaborador');
   const resultadoDiv = document.getElementById("resultado");
+  const saldoAtual = document.getElementById("saldoAtualBH");
+  const user = document.getElementById("userInfo");
   resultadoDiv.innerHTML = "";
 
 
 
 
   const todos = [...colaboradoresPDF];
-  let colaborador = localStorage.getItem('nomeColaborador') ? null : null;
+  let colaborador
 
   if (/^\d+$/.test(entrada)) {
     colaborador = todos.find(c => c.matricula.includes(entrada));
@@ -346,16 +349,17 @@ function buscarBancoHoras() {
 
   resultadoDiv.innerHTML = `
     <table>
-      <tr><td><strong>Colaborador:</strong></td> <td>${colaborador.nome}</td></tr>
-      <tr><td><strong>Setor:</strong></td><td>${descreverCDC(colaborador.cdc) || "Local"}</td></tr>
+      
       <tr><td><strong>Matrícula:</strong> </td> <td>${colaborador.matricula}</td></tr>
       <tr><td><strong>Saldo Anterior:</strong> </td> <td><span class="${corHora(colaborador.saldoAnterior)}">${colaborador.saldoAnterior}</span></td></tr>
-      <tr><td><strong>Horas Crédito:</strong> </td> <td><span class="${corHora(colaborador.horasCredito)}">${colaborador.horasCredito}</span></td></tr>
-      <tr><td><strong>Horas Débito:</strong> </td> <td><span class="${corDebito(colaborador.horasDebito)}">${colaborador.horasDebito}</span></td></tr>
       <tr class="${corHora(colaborador.saldoAtual)}" style="background-color: ${corSaldo(colaborador.saldoAtual)};"><td><strong>Saldo Atual:</strong> </td> <td><span class="${corHora(colaborador.saldoAtual)}">${colaborador.saldoAtual}</span></td></tr>
       </table>
   `;
+  saldoAtual.textContent = colaborador.saldoAtual;
+  user.style.backgroundColor = corSaldo(colaborador.saldoAtual);
 }
+
+
 
 
 function sugerirEPIs(inputId = "epiInput", sugestoesId = "sugestoesEPI") {
@@ -1085,9 +1089,7 @@ const Chatbot = (() => {
     const colab = todos.find(c => c.matricula === matricula);
     if (!colab) return addMsg(`Matrícula <strong>${matricula}</strong> não encontrada.`);
     addMsg(`
-      <strong>${colab.nome}</strong><br>
-      Setor: ${descreverCDC(colab.cdc)}<br>
-      Função: ${colab.funcao || '—'}<br>
+      Matrícula: <strong>${matricula}</strong><br>
       Saldo atual: <span class="${corHora(colab.saldoAtual)}">${colab.saldoAtual}</span>
     `);
   }

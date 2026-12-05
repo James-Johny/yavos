@@ -6,7 +6,7 @@ const linkInflamaveis = 'https://forms.office.com/pages/responsepage.aspx?id=PK7
 const linkNR12 = 'https://forms.office.com/pages/responsepage.aspx?id=PK7qOeaHzkiKJsbGa6eA1o_55B86hohAt7OU0LY97N9UMTRBNlVJTDhZVVg0VjZVU1pKMjBKS1MzRiQlQCN0PWcu&route=shorturl';
 const linkLOTO = 'https://forms.office.com/pages/responsepage.aspx?id=PK7qOeaHzkiKJsbGa6eA1o_55B86hohAt7OU0LY97N9UNVJBTEpYVUpJODIzRDBPWkFKUTFRQUFCNyQlQCN0PWcu&route=shorturl';
 const linkApp = 'https://bit.ly/4eHnpDk';
-const todos = [...colaboradoresPDF];
+
 
 const lista = document.getElementById('menu-treinamentos');
 if (lista) {
@@ -23,6 +23,12 @@ if (lista) {
 
 // ===== CONTROLE DE INICIALIZAÇÃO =====
 
+
+
+const saldoBanco = buscarBancoHoras();
+
+
+
 document.addEventListener('DOMContentLoaded', async function () {
   const matricula = localStorage.getItem('matriculaColaborador');
   const nome = localStorage.getItem('nomeColaborador');
@@ -32,6 +38,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     const dispositivoValido = await mostrarConteudoProtegido();
     if (dispositivoValido) {
       atualizarInfoUsuario();
+      buscarBancoHoras();
     }
   } else {
     esconderConteudoProtegido();
@@ -82,6 +89,8 @@ async function login() {
 
   localStorage.setItem('nomeColaborador', definirNome(colab));
   localStorage.setItem('matriculaColaborador', colab.matricula);
+  matricula = localStorage.getItem('matriculaColaborador');
+
 
   // 🔥 AGORA SIM: Cadastra o dispositivo no Supabase apenas após o login ser validado
   const idDispositivo = await obterIdentificadorCelular();
@@ -95,6 +104,7 @@ async function login() {
     if (msgErro) msgErro.textContent = 'Erro ao registrar dispositivo. Tente novamente.';
 
   }
+  return matricula;
 }
 
 function logout() {
@@ -159,11 +169,9 @@ function atualizarInfoUsuario() {
 
   const colabName = document.getElementById('userName');
   const colabMatricula = document.getElementById('userMatricula');
-  const colabHoras = document.getElementById('saldoAtualBH');
 
   if (colabName) colabName.textContent = nomeExibicao || 'Nome do Colaborador';
   if (colabMatricula) colabMatricula.textContent = matricula || 'Matrícula do Colaborador';
-  if (colabHoras) colabHoras.textContent = saldoBanco || 'RND'
 }
 
 // ===== GERENCIAMENTO E CONSULTA DE DISPOSITIVOS =====
@@ -198,14 +206,7 @@ async function validarDispositivoNoBanco(dispositivoId, colabID) {
 
 
 
-function buscarSaldo(matricula) {
-  const colaborador = todos.find(c => c.matricula === matricula);
 
-  return colaborador.saldoAtual
-}
-
-
-const saldoBanco = buscarSaldo(todos.matricula);
 
 /**
  * Obtém ou registra o identificador do celular, efetuando o cadastro ou a consulta no Supabase
