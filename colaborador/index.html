@@ -16,15 +16,34 @@
 
 <body>
 
-
+    <div id="cookies">
+        <p id="cookies-message">Este site utiliza cookies <br>para melhorar a experiência do usuário.<br>Ao continuar
+            navegando, <br>você concorda com o
+            uso de cookies.</p>
+        <button id="accept-cookies">Aceitar</button>
+    </div>
 
     <div id="login" class="login">
         <span id="savoy">SAVOY</span>
-        <span class="title-login">Bem vindo(a)</span>
-        <input type="text" id="matricula" placeholder="Digite sua matrícula">
-        <button onclick="login()">Entrar</button>
-        <div id="mensagemErro"></div>
+
+        <form id="login-form" onsubmit="return false;">
+            <span class="title-login">Bem vindo(a)</span>
+            <input type="text" id="matricula" placeholder="Digite sua matrícula">
+            <button onclick="login()" id="btn-entrar">Entrar</button>
+            <div id="mensagemErro"></div>
+        </form>
+
+
+
+        <form id="nome-social-form" onsubmit="return false;" style="display: none;">
+            <span class="title-nome">Digite seu nome:</span>
+            <input type="text" id="nomeSocial" placeholder="Digite seu nome social">
+            <button onclick="salvarNomeSocial()">Salvar</button>
+        </form>
+
+
     </div>
+
 
 
     <div id="conteudo-protegido" style="display: block;">
@@ -41,8 +60,8 @@
             </header>
 
             <div id="chat-messages" class="chat-messages">
-                
-              
+
+
             </div>
 
             <form id="chat-form" class="chat-form" onsubmit="return false;">
@@ -50,6 +69,7 @@
                 <button type="submit" class="chat-btn-send">➤</button>
             </form>
         </div>
+
 
 
 
@@ -74,15 +94,16 @@
         <div id="menuToggle">
             <div id="userInfo">
                 <span id="userMatricula"></span> - <span id="userName"></span>|
-                
-                <span>SALDO: </span><span id="saldoAtualBH"></span>
-                
+
+                <!--<span>SALDO: </span><span id="saldoAtualBH"></span>-->
+                <span id="userSetor"></span>
+
                 <span id="btn-logout" onclick="logout()">Sair</span>
             </div>
             <span id="savoy" onclick="window.location.href='index.html'">SAVOY</span>
 
         </div>
-        <div class="navbar-bottom">
+        <div class="navbar-bottom" style="display: none;">
             <span onclick="secao('requisicoes')" class="button-bottom" id="requisicao"></span>
             <span onclick="secao('bancoHoras')" class="button-bottom" id="bancodehoras"></span>
             <span onclick="secao('treinamentos')" class="button-bottom" id="treinamento"></span>
@@ -92,106 +113,108 @@
         </div>
 
         <!-----------------------     Banco de Horas      --------------------------->
-        <div id="bancoHoras" class="secao" style="display: none;"  onload="buscarBancoHoras()">
+        <div id="bancoHoras" class="secao" style="display: none;" onload="buscarBancoHoras()">
             <input type="text" onfocus="this.value=''" id="buscaColaborador"
                 placeholder="Digite parte do nome ou matrícula"
                 oninput="sugerirColaboradorUnificado('buscaColaborador', 'sugestoesBancoHoras')" hidden>
             <div id="sugestoesBancoHoras" class="sugestoes"></div>
             <button onclick="buscarBancoHoras()"">Atualizar</button>
-            <div id="versao"></div>
-            <div id="resultado" class="resultado"></div>
+            <div id=" versao">
         </div>
+        <div id="resultado" class="resultado"></div>
+    </div>
 
-        <!-----------------------   Requisições   -------------------------->
-        <div class="secao" id="requisicoes" style="margin-bottom: 12rem; display: flex;"
-            onload="carregarRequisicoesColaborador()">
-
-
-
-
-            <div id="resultadoBusca"></div>
+    <!-----------------------   Requisições   -------------------------->
+    <div class="secao" id="requisicoes" style="margin-bottom: 12rem; display: flex;"
+        onload="carregarRequisicoesColaborador()">
 
 
-            <!--<input type="text" onfocus="this.value='';" id="buscaRequisicao"
+
+
+        <div id="resultadoBusca"></div>
+
+
+        <!--<input type="text" onfocus="this.value='';" id="buscaRequisicao"
                 placeholder="Ex: Nome,Matricula (Fulano,111111)"
                 oninput="sugerirColaboradorUnificado('buscaRequisicao', 'sugestoesColaborador')">
             <div id="sugestoesColaborador" class="sugestoes"></div>-->
 
-            <div class="qtd_desc">
-                <table style="border: none; width: 10rem !important; margin-left: 2rem; background-color: transparent;">
-                    <tr style="background-color: transparent; text-align: right;">
-                        <td style="width: 5rem;"><span>Quantidade: </span></td>
-                        <td><input type="number" id="quantidade" onfocus="this.value='';" class="quantidade"
-                                placeholder="Quantidade" min="1" value="1" style="width: 5rem !important;"></td>
+        <div class="qtd_desc">
+            <table style="border: none; width: 10rem !important; margin-left: 2rem; background-color: transparent;">
+                <tr style="background-color: transparent; text-align: right;">
+                    <td style="width: 5rem;"><span>Quantidade: </span></td>
+                    <td><input type="number" id="quantidade" onfocus="this.value='';" class="quantidade"
+                            placeholder="Quantidade" min="1" value="1" style="width: 5rem !important;"></td>
 
 
-                        <td><select id="descricao" name="descricao" class="descricao">
-                                <option value="TROCA/DESGASTE NATURAL" class="desc">Troca/Desgaste Natural</option>
-                                <option value="NECESSIDADE" class="desc necessidade">Necessidade</option>
-                                <option value="PERDA" class="desc perda">Perda</option>
-                                <option value="USO COLETIVO" class="desc coletivo">Uso Coletivo</option>
-                            </select></td>
-                    </tr>
-                </table>
-            </div>
-            <input type="text" placeholder="Digite o nome do EPI" id="epiInput" oninput="sugerirEPIs()">
-            <div id="sugestoesEPI" class="sugestoes"></div>
+                    <td><select id="descricao" name="descricao" class="descricao">
+                            <option value="TROCA/DESGASTE NATURAL" class="desc">Troca/Desgaste Natural</option>
+                            <option value="NECESSIDADE" class="desc necessidade">Necessidade</option>
+                            <option value="PERDA" class="desc perda">Perda</option>
+                            <option value="USO COLETIVO" class="desc coletivo">Uso Coletivo</option>
+                        </select></td>
+                </tr>
+            </table>
+        </div>
+        <input type="text" placeholder="Digite o nome do EPI" id="epiInput" oninput="sugerirEPIs()">
+        <div id="sugestoesEPI" class="sugestoes"></div>
 
-            <ul id="itensRequisicao"></ul>
-            <button onclick="criarRequisicao()">Criar Requisição</button>
-            <div id="listaRequisicoes"></div>
+        <ul id="itensRequisicao"></ul>
+        <button onclick="criarRequisicao()">Criar Requisição</button>
+        <div id="listaRequisicoes"></div>
+    </div>
+
+
+
+
+    <!-----------------------     Programação      -------------------------->
+    <div class="secao" id="program" style="display: none;">
+
+        <div class="select-setor">
+            Setor: <select id="setorSelect">
+                <option value="rapidas">Rápidas</option>
+                <option value="lineares">Lineares</option>
+                <option value="esmalte">Esmalte</option>
+            </select>
+
+        </div>
+        <div id="programacao-container"></div>
+
+    </div>
+
+    <!-----------------------     Xadrez       ---------------------->
+    <div class="secao" id="xadrez" style="display: none;">
+
+
+        <div id="canva">
+            <canvas id="pdf-canvas"></canvas>
         </div>
 
 
 
 
-        <!-----------------------     Programação      -------------------------->
-        <div class="secao" id="program" style="display: none;">
 
-            <div class="select-setor">
-                Setor: <select id="setorSelect">
-                    <option value="rapidas">Rápidas</option>
-                    <option value="lineares">Lineares</option>
-                    <option value="esmalte">Esmalte</option>
-                </select>
+    </div>
 
-            </div>
-            <div id="programacao-container"></div>
-
+    <!------------------------    Treinamentos     ------------------------>
+    <div class="secao" id="treinamentos" style="display: none;">
+        <div id="menu-treinamentos">
         </div>
-
-        <!-----------------------     Xadrez       ---------------------->
-        <div class="secao" id="xadrez" style="display: none;">
+    </div>
 
 
-            <div id="canva">
-                <canvas id="pdf-canvas"></canvas>
-            </div>
-
-
-
-
-
-        </div>
-
-        <!------------------------    Treinamentos     ------------------------>
-        <div class="secao" id="treinamentos" style="display: none;">
-            <div id="menu-treinamentos">
-            </div>
-        </div>
-
-
-        <!------------------------    Scripts   ----------------------->
-        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-        <script src="https://mozilla.github.io/pdf.js/build/pdf.js"></script>
-        <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-        <script src="script.js"></script>
-        <script src="colab.js"></script>
-        <script src="svg.js"></script>
-        <script src="xadrez.js"></script>
-        <script src="programacao.js"></script>
-        <script src="treinamentos.js"></script>
-        <script src="../linhas.js"></script>
+    <!------------------------    Scripts   ----------------------->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://mozilla.github.io/pdf.js/build/pdf.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <script src="script.js"></script>
+    <script src="colab.js"></script>
+    <script src="svg.js"></script>
+    <script src="xadrez.js"></script>
+    <script src="programacao.js"></script>
+    <script src="treinamentos.js"></script>
+    <script src="../linhas.js"></script>
+    <script src="cookies.js"></script>
     </div>
 </body>
 

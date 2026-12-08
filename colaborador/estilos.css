@@ -183,6 +183,7 @@
 
 /* ========== LOGIN ============= */
 
+
 #btn-logout {
   color: var(--white1);
   background-color: var(--purple3);
@@ -237,6 +238,13 @@
 
 .title-login {
   font-size: 3rem;
+  text-align: center;
+}
+
+#userSetor {
+  color: var(--purple3);
+  font-style: italic;
+  font-size: 2rem;
   text-align: center;
 }
 
@@ -302,6 +310,27 @@ span {
   justify-content: center;
 }
 
+
+#login-form{
+  width: 80%;
+  display: flex;
+  flex-flow: column wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2rem;
+  font-size: 4rem;
+}
+
+#nome-social-form {
+  width: 80%;
+  display: flex;
+  flex-flow: column wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2rem;
+  font-size: 4rem;
+  text-align: center;
+}
 /* ========== 1. ANIMAÇÕES GLOBAIS ========== */
 * {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);

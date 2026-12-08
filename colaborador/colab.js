@@ -7,9 +7,11 @@ const linkNR12 = 'https://forms.office.com/pages/responsepage.aspx?id=PK7qOeaHzk
 const linkLOTO = 'https://forms.office.com/pages/responsepage.aspx?id=PK7qOeaHzkiKJsbGa6eA1o_55B86hohAt7OU0LY97N9UNVJBTEpYVUpJODIzRDBPWkFKUTFRQUFCNyQlQCN0PWcu&route=shorturl';
 const linkApp = 'https://bit.ly/4eHnpDk';
 
+// ✅ Envolvido em DOMContentLoaded
+document.addEventListener('DOMContentLoaded', function () {
+  const lista = document.getElementById('menu-treinamentos');
+  if (!lista) return;
 
-const lista = document.getElementById('menu-treinamentos');
-if (lista) {
   const menuLinks = `<ul class="links-colab" style="display: flex;">
     <li><a target="_blank" href="${linkBos}">BOS Tour</a></li>
     <li><a target="_blank" href="${linkQuimicos}">Quimícos</a></li>
@@ -19,26 +21,21 @@ if (lista) {
   </ul>`;
 
   lista.insertAdjacentHTML('beforeend', menuLinks);
-}
+});
 
 // ===== CONTROLE DE INICIALIZAÇÃO =====
-
-
-
-const saldoBanco = buscarBancoHoras();
-
-
 
 document.addEventListener('DOMContentLoaded', async function () {
   const matricula = localStorage.getItem('matriculaColaborador');
   const nome = localStorage.getItem('nomeColaborador');
 
   if (matricula && nome) {
-    // Se já está logado, valida se o dispositivo atual ainda é válido no banco
     const dispositivoValido = await mostrarConteudoProtegido();
     if (dispositivoValido) {
       atualizarInfoUsuario();
-      buscarBancoHoras();
+      if (typeof buscarBancoHoras === 'function') {
+        buscarBancoHoras();
+      }
     }
   } else {
     esconderConteudoProtegido();
@@ -47,11 +44,27 @@ document.addEventListener('DOMContentLoaded', async function () {
 
 // ===== FUNÇÕES DE AUTENTICAÇÃO E LOGIN =====
 
+// ✅ Helper seguro (fora do login, reutilizável)
+function definirNome(colab) {
+  const partes = (colab.nome || '').trim().split(/\s+/);
+  const nome1 = partes[0] || '';
+  let nome2 = '';
+
+  if (partes.length > 2 && partes[1].length <= 3) {
+    nome2 = partes[2];
+  } else if (partes.length > 1) {
+    nome2 = partes[1];
+  }
+
+  return nome2 ? `${nome1} ${nome2}` : nome1;
+}
+
+// ✅ Etapa 1: valida matrícula e mostra o form de nome social
 async function login() {
   const matriculaColab = document.getElementById('matricula')?.value.trim();
+  const msgErro = document.getElementById('mensagemErro');
 
   if (!matriculaColab) {
-    const msgErro = document.getElementById('mensagemErro');
     if (msgErro) msgErro.textContent = 'Por favor, insira sua matrícula.';
     return;
   }
@@ -59,64 +72,67 @@ async function login() {
   const colabsFilter = colaboradoresCSV.filter(colab => colab.matricula === matriculaColab);
 
   if (colabsFilter.length === 0) {
-    const msgErro = document.getElementById('mensagemErro');
     if (msgErro) msgErro.textContent = 'Matrícula não encontrada. Tente novamente.';
     return;
   }
 
   const colab = colabsFilter[0];
 
-  // Salva os dados do colaborador
-  function definirNome(colab) {
-    const nome1 = colab.nome.split(" ")[0];
-    let nome2
-
-    if (colab.nome.split(" ")[1].length <= 3) {
-      nome2 = colab.nome.split(" ")[2];
-    } else {
-      nome2 = colab.nome.split(" ")[1];
-    }
-    return `${nome1} ${nome2}`
-  }
-
-
-
-
-
-
-
-
-
+  const setorDescricao = descreverCDC(colab.cdc).split(' - ')[0] || 'Indefinido';
+  // Salva dados do colaborador (incluindo setor!)
   localStorage.setItem('nomeColaborador', definirNome(colab));
   localStorage.setItem('matriculaColaborador', colab.matricula);
-  matricula = localStorage.getItem('matriculaColaborador');
+  localStorage.setItem('setorColaborador', setorDescricao);
+  
+  
 
+  // Troca o form de login pelo form de nome social
+  const formLogin = document.getElementById('login-form');
+  const formNome = document.getElementById('nome-social-form');
+  if (formLogin) formLogin.style.display = 'none';
+  if (formNome) {
+    formNome.style.display = 'block';
+    document.getElementById('nomeSocial')?.focus();
+  }
+}
 
-  // 🔥 AGORA SIM: Cadastra o dispositivo no Supabase apenas após o login ser validado
+// ✅ Etapa 2: chamada pelo botão "Salvar" do form de nome social
+async function salvarNomeSocial() {
+  const nomeSocialInput = document.getElementById('nomeSocial');
+  const msgErro = document.getElementById('mensagemErro');
+  const nomeSocial = nomeSocialInput?.value.trim();
+
+  if (!nomeSocial) {
+    if (msgErro) msgErro.textContent = 'Por favor, insira seu nome social.';
+    return;
+  }
+
+  localStorage.setItem('nomeSocial', nomeSocial);
+
+  // Agora sim cadastra/valida o dispositivo
   const idDispositivo = await obterIdentificadorCelular();
 
-  if (idDispositivo) {
-    // Se o dispositivo foi registrado/validado com sucesso, vai para a página principal
-    window.location.href = 'index.html';
-  } else {
-    // Se falhou (ex: erro no Supabase), limpa a sessão e avisa
-    const msgErro = document.getElementById('mensagemErro');
+  if (!idDispositivo) {
     if (msgErro) msgErro.textContent = 'Erro ao registrar dispositivo. Tente novamente.';
-
+    return;
   }
-  return matricula;
+
+  window.location.href = 'index.html';
 }
 
 function logout() {
   localStorage.removeItem('nomeColaborador');
   localStorage.removeItem('matriculaColaborador');
   localStorage.removeItem('identificador_dispositivo');
+  localStorage.removeItem('nomeSocial');
+  localStorage.removeItem('cookiesAccepted');
+  localStorage.removeItem('setorColaborador');
   window.location.href = 'index.html';
 }
 
 function isLogado() {
   return localStorage.getItem('nomeColaborador') !== null &&
-    localStorage.getItem('matriculaColaborador') !== null;
+         localStorage.getItem('matriculaColaborador') !== null;
 }
 
 // ===== FUNÇÕES DE EXIBIÇÃO =====
@@ -129,18 +145,15 @@ async function mostrarConteudoProtegido() {
     return false;
   }
 
-  // Esconde o login
   const loginElem = document.getElementById('login');
   if (loginElem) {
     loginElem.style.display = 'none';
     loginElem.classList.add('hidden');
   }
 
-  // Mostra o chat
   const chatWindow = document.getElementById('chat-window');
   if (chatWindow) chatWindow.classList.remove('hidden');
 
-  // ✅ INICIALIZA O CHATBOT APÓS O CHAT ESTAR VISÍVEL
   if (typeof Chatbot !== 'undefined' && Chatbot.init) {
     Chatbot.init();
   }
@@ -150,8 +163,10 @@ async function mostrarConteudoProtegido() {
 
 function esconderConteudoProtegido() {
   const loginElem = document.getElementById('login');
-  if (loginElem) loginElem.style.display = 'flex';
-  if (loginElem) loginElem.classList.remove('hidden');
+  if (loginElem) {
+    loginElem.style.display = 'flex';
+    loginElem.classList.remove('hidden');
+  }
 
   const chatWindow = document.getElementById('chat-window');
   if (chatWindow) chatWindow.classList.add('hidden');
@@ -159,19 +174,26 @@ function esconderConteudoProtegido() {
 
 function atualizarInfoUsuario() {
   const nomeSalvo = localStorage.getItem('nomeColaborador') || '';
-  const partesNome = nomeSalvo.trim().split(' ');
+  const partesNome = nomeSalvo.trim().split(/\s+/);
+  
 
   const primeiroNome = partesNome[0] || '';
   const sobrenome = partesNome.length > 1 ? ` ${partesNome[partesNome.length - 1]}` : '';
-  const nomeExibicao = `${primeiroNome}${sobrenome}`;
+  const nomeExibicao = localStorage.getItem('nomeSocial') || `${primeiroNome}${sobrenome}`;
 
   const matricula = localStorage.getItem('matriculaColaborador');
 
   const colabName = document.getElementById('userName');
   const colabMatricula = document.getElementById('userMatricula');
 
+  const colabSetor = document.getElementById('userSetor');
+  const setorColaborador = localStorage.getItem('setorColaborador') || 'Indefinido';
+
+
+
   if (colabName) colabName.textContent = nomeExibicao || 'Nome do Colaborador';
   if (colabMatricula) colabMatricula.textContent = matricula || 'Matrícula do Colaborador';
+  if (colabSetor) colabSetor.textContent = setorColaborador || 'Setor do Colaborador';
 }
 
 // ===== GERENCIAMENTO E CONSULTA DE DISPOSITIVOS =====
@@ -181,13 +203,10 @@ function gerarIdentificadorDispositivo() {
   return 'colab-' + colabMatricula + '-' + Date.now();
 }
 
-/**
- * Realiza a consulta no Supabase para validar se o dispositivo está cadastrado
- */
 async function validarDispositivoNoBanco(dispositivoId, colabID) {
   try {
     const { data, error } = await db
-      .from('dispositivos') // ⚠️ Corrigido: estava 'colaboradores', mas o correto é a tabela 'dispositivos'
+      .from('dispositivos')
       .select('*')
       .eq('dispositivo_id', dispositivoId)
       .eq('user_id', colabID);
@@ -197,48 +216,39 @@ async function validarDispositivoNoBanco(dispositivoId, colabID) {
       return false;
     }
 
-    return data && data.length > 0;
+    return Array.isArray(data) && data.length > 0;
   } catch (err) {
     console.error("Exceção ao verificar o dispositivo:", err);
     return false;
   }
 }
 
-
-
-
-
-/**
- * Obtém ou registra o identificador do celular, efetuando o cadastro ou a consulta no Supabase
- */
 async function obterIdentificadorCelular() {
-  localStorage.removeItem('identificador_dispositivo');
+  // ✅ NÃO remove mais o identificador! Era o bug do recadastro.
   const matricula = localStorage.getItem('matriculaColaborador') || '';
   const setor = localStorage.getItem('setorColaborador') || '';
   const nome = localStorage.getItem('nomeColaborador') || 'Colaborador';
 
   const colabID = `${matricula}${setor}`;
-  const primeiroNome = nome.trim().split(' ')[0];
+  const primeiroNome = nome.trim().split(/\s+/)[0] || 'Colaborador';
   const deviceName = `${primeiroNome}-${Date.now()}`;
 
   let dispositivoId = localStorage.getItem('identificador_dispositivo');
 
   if (!dispositivoId) {
-    // 1. PRIMEIRO ACESSO: Gera o ID e realiza o registro no banco
+    // 1. PRIMEIRO ACESSO: gera e cadastra
     dispositivoId = gerarIdentificadorDispositivo();
     console.log("Primeiro acesso neste aparelho. Cadastrando no banco:", dispositivoId);
 
     try {
-      const { data, error } = await db
+      const { error } = await db
         .from('dispositivos')
-        .insert([
-          {
-            matricula: matricula,
-            user_id: colabID,
-            dispositivo_id: dispositivoId,
-            nome_dispositivo: deviceName
-          }
-        ]);
+        .insert([{
+          matricula,
+          user_id: colabID,
+          dispositivo_id: dispositivoId,
+          nome_dispositivo: deviceName
+        }]);
 
       if (error) {
         console.error("Erro ao cadastrar dispositivo no Supabase:", error.message);
@@ -253,26 +263,20 @@ async function obterIdentificadorCelular() {
       console.error("Exceção ao inserir no Supabase:", err);
       return null;
     }
-
-  } else {
-    // 2. DISPOSITIVO JÁ REGISTRADO NO NAVEGADOR: Valida no Supabase
-    console.log("Validando dispositivo no banco de dados...");
-
-    const ehValido = await validarDispositivoNoBanco(dispositivoId, colabID);
-
-    if (ehValido) {
-      console.log("Dispositivo autenticado com sucesso!");
-      return dispositivoId;
-    } else {
-      console.warn("Dispositivo não encontrado no banco de dados. Encerrando sessão.");
-
-      const msgErro = document.getElementById('mensagemErro');
-      if (msgErro) {
-        msgErro.textContent = 'Aparelho não reconhecido. Faça login novamente.';
-      }
-
-      logout();
-      return null;
-    }
   }
+
+  // 2. DISPOSITIVO JÁ REGISTRADO: valida no Supabase
+  console.log("Validando dispositivo no banco de dados...");
+  const ehValido = await validarDispositivoNoBanco(dispositivoId, colabID);
+
+  if (ehValido) {
+    console.log("Dispositivo autenticado com sucesso!");
+    return dispositivoId;
+  }
+
+  console.warn("Dispositivo não encontrado no banco de dados. Encerrando sessão.");
+  const msgErro = document.getElementById('mensagemErro');
+  if (msgErro) msgErro.textContent = 'Aparelho não reconhecido. Faça login novamente.';
+  logout();
+  return null;
 }

@@ -447,8 +447,10 @@ function criarRequisicao() {
 
   const matricula = localStorage.getItem('matriculaColaborador');
   const nome = localStorage.getItem('nomeColaborador');
+  const nomeSocial = localStorage.getItem('nomeSocial').toUpperCase();
 
-  const titulo = ` ${matricula} - ${nome}`;
+
+  const titulo = ` ${matricula} - ${nomeSocial || nome}`;
   const id = `req-${matricula}`;
   const itens = Array.from(document.querySelectorAll("#itensRequisicao li")).map(li => li.outerHTML);
   const editar = `<button onclick="toggleEditor('${id}')">Editar</button>`;
