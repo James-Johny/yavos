@@ -1,4 +1,4 @@
-const xadrez = '../xadrez.pdf';
+const xadrez = '../xadrez8.pdf';
 
 
 
@@ -78,12 +78,17 @@ pdfjsLib.getDocument(xadrez).promise.then(pdf => {
 
                 console.log("DIA: " + dia + " DAY: " + day);
 
+                // ======= ARQUITETURA ======== //
+                // X = [DOM, SEG, TER, QUA, QUI, SEX, SAB]
+                // Y = [ ESMALTE, , LINEARES, RAPIDAS, ]
+               
+
                 if (xadrez === '../xadrez.pdf') { // Quadro com 6 dias
                     q = 180;
                     x = [70, 622, 921, 1220, 1527, 1826, 2125];
-                    y = [40, 550, 598, 905, 1440];
+                    y = [20, 650, 598, 905, 1440];
                     w = [58, 270];
-                    h = [138, 115, 452, 253, 243];
+                    h = [138, 115, 422, 273, 243];
                 } else if (xadrez === '../xadrez7.pdf') { // Quadro com 7 dias
                     q = 63;
                     x = [1305, 1065, 1546, 1827, 2038, 766, 510];
@@ -95,11 +100,11 @@ pdfjsLib.getDocument(xadrez).promise.then(pdf => {
                 // ========   QUADRO COM 8 DIAS  ========  //
                 
                 } else if (xadrez === '../xadrez8.pdf') { 
-                    q = 85;
-                    x = [720, 976, 1218, 1460, 1718, 2006, 456];
-                    y = [205, 526, 655, 895, 1440];
+                    q = 58;
+                    x = [1415, 1654, 2120, 390, 627, 886, 1160];
+                    y = [162, 556, 640, 930, 1440];
                     w = [65, 235];
-                    h = [120, 115, 377, 213, 243];
+                    h = [150, 115, 444, 243, 243];
 
                 } else if (xadrez === '../xadrez9.pdf') { // Quadro com 9 dias
                     q = 38;

@@ -179,7 +179,7 @@ function atualizarInfoUsuario() {
 
   const primeiroNome = partesNome[0] || '';
   const sobrenome = partesNome.length > 1 ? ` ${partesNome[partesNome.length - 1]}` : '';
-  const nomeExibicao = localStorage.getItem('nomeSocial') || `${primeiroNome}${sobrenome}`;
+  const nomeExibicao = localStorage.getItem('nomeSocial')?.toUpperCase() || `${primeiroNome}${sobrenome}`;
 
   const matricula = localStorage.getItem('matriculaColaborador');
 
